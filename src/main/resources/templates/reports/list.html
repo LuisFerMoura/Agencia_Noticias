@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Reportagens</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Reportagens</h1>
+
+        <div class="mb-3">
+            <a href="/reports/new" class="btn btn-primary">Nova Reportagem</a>
+            <a href="/" class="btn btn-secondary">Voltar para o Início</a>
+        </div>
+
+        <!-- 🔍 Formulário de busca indexada -->
+        <form th:action="@{/reports/buscaIndexada}" method="get" class="row mb-3">
+            <div class="col-md-8">
+                <input type="text" name="termo" class="form-control" placeholder="Buscar por termo na reportagem...">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-success w-100">Buscar (Indexada)</button>
+            </div>
+        </form>
+
+        <!-- 🎯 Formulário de filtro -->
+        <form th:action="@{/reports/filter}" th:object="${filter}" method="post" class="mb-3">
+            <div class="row">
+                <div class="col-md-4">
+                    <select th:field="*{journalistId}" class="form-select">
+                        <option value="">Todos os Jornalistas</option>
+                        <option th:each="journalist : ${journalists != null ? journalists : {}}"
+                                th:value="${journalist.id}"
+                                th:text="${journalist.name != null ? journalist.name : 'Sem Nome'}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select th:field="*{subjectId}" class="form-select">
+                        <option value="">Todos os Assuntos</option>
+                        <option th:each="subject : ${subjects != null ? subjects : {}}"
+                                th:value="${subject.id}"
+                                th:text="${subject.name != null ? subject.name : 'Sem Nome'}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select th:field="*{status}" class="form-select">
+                        <option value="">Todas as Situações</option>
+                        <option th:each="status : ${statuses != null ? statuses : {}}"
+                                th:value="${status}"
+                                th:text="${status != null ? status : 'Sem Situação'}"></option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-2">Filtrar</button>
+        </form>
+
+        <!-- Tabela de resultados -->
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Jornalista</th>
+                    <th>Assuntos</th>
+                    <th>Data</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="report : ${reports != null ? reports : {}}">
+
+                    <td th:text="${report.title != null ? report.title : 'Sem Título'}"></td>
+
+                    <td th:text="${report.journalist != null and report.journalist.name != null 
+                        ? report.journalist.name : 'Sem Jornalista'}"></td>
+
+                    <td>
+                        <span th:if="${report.subjects != null and not #lists.isEmpty(report.subjects)}">
+                            <span th:each="subject, iter : ${report.subjects}"
+                                  th:text="${subject != null and subject.name != null 
+                                  ? subject.name : 'Sem Nome'} + (${iter.last} ? '' : ', ')"></span>
+                        </span>
+                        <span th:if="${report.subjects == null or #lists.isEmpty(report.subjects)}">Sem Assuntos</span>
+                    </td>
+
+                    <td th:text="${report.creationDate != null ? report.creationDate : 'Sem Data'}"></td>
+                    <td th:text="${report.status != null ? report.status : 'Sem Situação'}"></td>
+
+                    <td>
+                        <a th:if="${report.id != null}" th:href="@{/reports/edit/{id}(id=${report.id})}" class="btn btn-sm btn-warning">Editar</a>
+                        <a th:if="${report.id != null}" th:href="@{/reports/details/{id}(id=${report.id})}" class="btn btn-sm btn-info">Detalhes</a>
+                        <span th:if="${report.id == null}">Sem ID</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

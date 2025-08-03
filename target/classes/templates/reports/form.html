@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Cadastro de Reportagem</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1 th:text="${report.id} ? 'Editar Reportagem' : 'Nova Reportagem'"></h1>
+        <div th:if="${error}" class="alert alert-danger">
+            <span th:text="${error}"></span>
+        </div>
+        <form th:action="@{/reports}" th:object="${report}" method="post">
+            <input type="hidden" th:field="*{id}" th:disabled="${report.id == null}">
+            <div class="mb-3">
+                <label for="title" class="form-label">Título</label>
+                <input type="text" th:field="*{title}" class="form-control" id="title" required>
+                <div th:if="${#fields.hasErrors('title')}" class="text-danger" th:errors="*{title}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="content" class="form-label">Conteúdo</label>
+                <textarea th:field="*{content}" class="form-control" id="content" rows="5" required></textarea>
+                <div th:if="${#fields.hasErrors('content')}" class="text-danger" th:errors="*{content}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="creationDate" class="form-label">Data de Criação</label>
+                <input type="date" th:field="*{creationDate}" class="form-control" id="creationDate" required>
+                <div th:if="${#fields.hasErrors('creationDate')}" class="text-danger" th:errors="*{creationDate}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="journalist" class="form-label">Jornalista</label>
+                <select th:field="*{journalist.id}" class="form-select" id="journalist" required>
+                    <option value="">Selecione um jornalista</option>
+                    <option th:each="journalist : ${journalists != null ? journalists : {}}"
+                            th:value="${journalist.id}"
+                            th:text="${journalist.name != null ? journalist.name : 'Sem Nome'}"></option>
+                </select>
+                <div th:if="${#fields.hasErrors('journalist.id')}" class="text-danger" th:errors="*{journalist.id}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="subjects" class="form-label">Assuntos (máximo 3)</label>
+                <div>
+                    <a href="/subjects/new" class="btn btn-sm btn-secondary mb-2">Novo Assunto</a>
+                </div>
+                <select multiple name="subjectIds" class="form-select" id="subjects">
+                    <option th:each="subject : ${subjects != null ? subjects : {}}"
+                            th:value="${subject.id}"
+                            th:text="${subject.name != null ? subject.name : 'Sem Nome'}"
+                            th:selected="${report.subjects != null and subject != null and #lists.contains(report.subjects.![id], subject.id)}"></option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="status" class="form-label">Situação</label>
+                <select th:field="*{status}" class="form-select" id="status" required>
+                    <option th:each="status : ${statuses != null ? statuses : {}}"
+                            th:value="${status}"
+                            th:text="${status != null ? status : 'Sem Situação'}"></option>
+                </select>
+                <div th:if="${#fields.hasErrors('status')}" class="text-danger" th:errors="*{status}"></div>
+            </div>
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                <a href="/reports" class="btn btn-secondary">Cancelar</a>
+                <a href="/" class="btn btn-secondary">Voltar para o Início</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
